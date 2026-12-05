@@ -1,0 +1,79 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: PHP lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: none
+      - name: Syntax check every PHP file
+        run: |
+          status=0
+          while IFS= read -r -d '' f; do php -l "$f" >/dev/null || status=1; done \
+            < <(find . -name '*.php' -not -path './.git/*' -print0)
+          exit $status
+
+  docker:
+    name: Docker build & smoke test
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare env
+        run: cp .env.example .env
+      - name: Build and start (production config)
+        run: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --wait --wait-timeout 180
+      - name: Check schema imported
+        run: |
+          tables=$(docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -Nse "SHOW TABLES" compass_ict 2>/dev/null | wc -l')
+          echo "tables=$tables"; test "$tables" -ge 30
+      - name: HTTP smoke test
+        run: |
+          check() { code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8090$1"); echo "$1 -> $code (want $2)"; test "$code" = "$2"; }
+          for i in $(seq 1 20); do curl -sf -o /dev/null http://127.0.0.1:8090/ && break; sleep 2; done
+          check / 200
+          check /pages/courses.php 200
+          check /pages/login.php 200
+          check /pages/register.php 200
+          check /admin/login.php 200
+          check /.env 403
+          check /sql/database.sql 403
+          check /docker-compose.yml 403
+          ! docker compose logs app 2>&1 | grep -E 'PHP (Fatal|Parse) error'
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail 100
+
+  deploy:
+    name: Deploy to production
+    runs-on: ubuntu-latest
+    needs: docker
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    environment:
+      name: production
+      url: https://compass.archunity.com
+    steps:
+      - name: Configure SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Deploy
+        run: ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" deploy

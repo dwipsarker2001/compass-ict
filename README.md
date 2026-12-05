@@ -52,3 +52,14 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 
 The production override bakes the code into the image, keeps uploads in a named volume, does not publish MySQL,
 and limits memory. `.env` on the server holds the real passwords.
+
+## CI/CD (GitHub Actions)
+
+`.github/workflows/ci-cd.yml` runs on every push and pull request:
+
+1. **PHP lint** checks the syntax of every `.php` file.
+2. **Docker build & smoke test** boots the production stack, checks that the schema imported, and checks the key pages (200) and the blocked files (403).
+3. **Deploy** (pushes to `main` only, after the first two pass) runs `deploy.sh` on the server over SSH. The script pulls the code, rebuilds, runs a health check, and rolls back automatically if the check fails.
+
+Secrets: `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `DEPLOY_HOST`, `DEPLOY_USER`. The deploy key on the server is
+restricted (`command="…/deploy.sh",restrict`), so it can only run the deploy. To re-run: Actions → CI/CD → Run workflow.
