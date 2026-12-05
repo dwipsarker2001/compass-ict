@@ -1,0 +1,18 @@
+# secrets / local config
+.env
+includes/config.local.php
+
+# user-uploaded content (keep folder structure + protection)
+uploads/**
+!uploads/
+!uploads/*/
+!uploads/.htaccess
+!uploads/**/.gitkeep
+
+# logs, OS & editor files
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

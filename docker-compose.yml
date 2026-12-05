@@ -1,0 +1,60 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    container_name: compass-ict-app
+    ports:
+      - "${APP_PORT:-8090}:80"
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-compass_ict}
+      DB_USER: ${DB_USER:-compass}
+      DB_PASS: ${DB_PASS:-compass_secret}
+      APP_ENV: ${APP_ENV:-development}
+      APP_URL: ${APP_URL:-}
+    volumes:
+      - ./:/var/www/html          # live code reload for development
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.4
+    container_name: compass-ict-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS:-root_secret}
+      MYSQL_DATABASE: ${DB_NAME:-compass_ict}
+      MYSQL_USER: ${DB_USER:-compass}
+      MYSQL_PASSWORD: ${DB_PASS:-compass_secret}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "${DB_PORT:-3307}:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      # imported automatically only on first start (empty volume)
+      - ./sql/database.sql:/docker-entrypoint-initdb.d/01-database.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${DB_ROOT_PASS:-root_secret}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: compass-ict-pma
+    profiles: ["tools"]
+    environment:
+      PMA_HOST: db
+      UPLOAD_LIMIT: 64M
+    ports:
+      - "${PMA_PORT:-8091}:80"
+    depends_on:
+      - db
+
+volumes:
+  db_data:

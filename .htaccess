@@ -1,0 +1,13 @@
+# Compass ICT — root hardening (Apache)
+Options -Indexes
+
+# never serve local config, SQL, VCS or editor, Docker or docs files
+<FilesMatch "^(\.|config\.local\.php$|Dockerfile$|.*\.(sql|sh|bak|log|ini|md|yml|yaml)$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>

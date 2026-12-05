@@ -1,0 +1,110 @@
+/* ==========================================================================
+   RESPONSIVE — mobile-first overrides, tested at 360/375/390/414/768/1024/1366/1920
+   ========================================================================== */
+
+/* ----- Large desktop polish ----- */
+@media (min-width:1600px){
+  .container{max-width:1360px;}
+}
+
+/* ----- Laptop / small desktop (<=1366) ----- */
+@media (max-width:1366px){
+  .exam-types{grid-template-columns:repeat(3,1fr);}
+}
+
+/* ----- Tablet (<=1024) ----- */
+@media (max-width:1024px){
+  .cat-grid, .course-grid, .feature-grid, .review-grid, .pkg-grid{grid-template-columns:repeat(2,1fr);}
+  .res-grid{grid-template-columns:repeat(2,1fr);}
+  .split, .instructor-panel{grid-template-columns:1fr;}
+  .instructor-photo{max-width:280px; margin:0 auto;}
+  .hero-grid{grid-template-columns:1fr;}
+  .hero-visual{order:-1; min-height:280px;}
+  .dash-grid{grid-template-columns:1fr;}
+  .dash-shell{grid-template-columns:80px 1fr;}
+  .dash-side .side-label, .dash-side .side-link span{display:none;}
+  .side-link{justify-content:center;}
+  .exam-shell{grid-template-columns:1fr;}
+  .exam-sidebar{border-left:none; border-top:1px solid var(--line);}
+  .kpi-grid{grid-template-columns:repeat(2,1fr);}
+  .stat-row, .result-stat-grid{grid-template-columns:repeat(2,1fr);}
+}
+
+/* ----- Tablet portrait / large phone (<=768) ----- */
+@media (max-width:768px){
+  .nav-links{
+    position:fixed; top:76px; left:0; right:0; bottom:0; background:var(--blue-deep);
+    flex-direction:column; align-items:flex-start; padding:26px 24px; gap:4px;
+    transform:translateX(-100%); transition:transform .28s ease; z-index:150; overflow-y:auto;
+  }
+  .nav-links.open{transform:translateX(0);}
+  .nav-links a{width:100%; padding:14px 0; border-bottom:1px solid rgba(255,255,255,.1);}
+  .nav-actions{position:fixed; left:0; right:0; bottom:0; background:var(--blue-deep-dark); padding:16px 24px; transform:translateY(100%); transition:transform .28s ease; z-index:150; gap:12px;}
+  .nav-actions.open{transform:translateY(0);}
+  .nav-actions .btn, .nav-actions a{flex:1; text-align:center;}
+  .hamburger{display:flex;}
+
+  .section{padding:56px 0;}
+  .cat-grid, .course-grid, .feature-grid, .review-grid, .pkg-grid, .res-grid{grid-template-columns:1fr;}
+  .pkg-card.popular{transform:none;}
+  .auth-wrap{grid-template-columns:1fr;}
+  .auth-visual{display:none;}
+  .dash-shell{grid-template-columns:1fr;}
+  .dash-side{display:flex; overflow-x:auto; border-right:none; border-bottom:1px solid var(--line); padding:12px 10px;}
+  .dash-side .side-group{display:flex; gap:6px; margin-bottom:0;}
+  .dash-side .side-label{display:none;}
+  .side-link{white-space:nowrap;}
+  .kpi-grid{grid-template-columns:1fr 1fr;}
+  .result-hero{flex-direction:column; text-align:center;}
+  .result-stat-grid{grid-template-columns:1fr 1fr;}
+  .footer-grid{grid-template-columns:1fr 1fr; row-gap:30px;}
+  .exam-types{grid-template-columns:repeat(2,1fr);}
+  .instructor-panel{padding:28px;}
+  .final-cta{padding:38px 22px;}
+  .filter-bar{flex-direction:column;}
+  .filter-bar select, .filter-bar input{width:100%;}
+}
+
+/* ----- Phones (<=414) ----- */
+@media (max-width:414px){
+  .container{padding:0 18px;}
+  h1{font-size:1.9rem !important;}
+  .hero-stats{gap:20px;}
+  .hero-btns .btn, .final-cta .btn{width:100%;}
+  .hero-btns, .final-cta .hero-btns{flex-direction:column;}
+  .footer-grid{grid-template-columns:1fr;}
+  .kpi-grid{grid-template-columns:1fr;}
+  .stat-row, .result-stat-grid{grid-template-columns:1fr 1fr;}
+  .exam-types{grid-template-columns:1fr 1fr;}
+  .q-grid{grid-template-columns:repeat(5,1fr);}
+  .field-row{grid-template-columns:1fr;}
+  .instructor-stats{gap:18px; flex-wrap:wrap;}
+  
+  .score-ring{width:120px;height:120px;}
+  .score-ring div{width:90px;height:90px;}
+}
+
+/* ----- Very small phones (<=375 / 360) ----- */
+@media (max-width:375px){
+  .brand-text strong{font-size:1rem;}
+  .btn{padding:12px 20px; font-size:.9rem;}
+  .cat-card, .feature-card, .course-body{padding:22px;}
+  .dash-main{padding:18px;}
+}
+
+/* Phase 5-10 components */
+@media (max-width:860px){
+  .exam-body{grid-template-columns:1fr;}
+  .exam-side{order:-1;}
+  .exam-topbar{border-radius:0;}
+  .result-hero{padding:20px;}
+  .cert-actions{flex-wrap:wrap;}
+}
+@media (max-width:480px){
+  .exam-card{padding:16px;}
+  .exam-card .btn{width:100%;}
+  .notif-item .btn{width:100%;}
+  .q-grid{grid-template-columns:repeat(6,1fr);}
+  .qb-options li{font-size:.88rem;}
+  .pagination a{min-width:34px; height:34px;}
+}
