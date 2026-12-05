@@ -39,3 +39,16 @@ http://localhost/compass-ict/. Put local secrets in `includes/config.local.php` 
 
 Values come from `includes/config.local.php`, then from environment variables (`DB_HOST`, `DB_NAME`,
 `DB_USER`, `DB_PASS`, `APP_ENV`, `APP_URL`), then from the defaults in `includes/config.php`.
+
+## Production (compass.archunity.com)
+
+Runs on the `archunity-live` server in `~/compass-ict`, behind the host nginx (`127.0.0.1:8090`).
+
+```bash
+ssh archunity-live
+cd ~/compass-ict && git pull
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+The production override bakes the code into the image, keeps uploads in a named volume, does not publish MySQL,
+and limits memory. `.env` on the server holds the real passwords.

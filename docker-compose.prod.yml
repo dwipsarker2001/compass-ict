@@ -1,0 +1,21 @@
+# Production overrides:  docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+services:
+  app:
+    ports: !override
+      - "127.0.0.1:${APP_PORT:-8090}:80"     # only nginx on the host can reach it
+    volumes: !override
+      - uploads:/var/www/html/uploads          # code baked into image, uploads persisted
+    environment:
+      APP_ENV: production
+    mem_limit: 256m
+
+  db:
+    ports: !override []
+    command: >
+      --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+      --innodb-buffer-pool-size=64M --performance-schema=OFF
+      --max-connections=40 --key-buffer-size=8M --tmp-table-size=16M --max-heap-table-size=16M
+    mem_limit: 320m
+
+volumes:
+  uploads:
